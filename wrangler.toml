@@ -7,9 +7,9 @@ compatibility_date = "2026-12-01"
 
 [[kv_namespaces]]
 binding = "DADOS"
-id = "TROCAR_PELO_ID_DO_KV_DO_SABOR_DE_FAMILIA"
+id = "682ab1f357304b52bfd3e7e05c082486"
 
 [[d1_databases]]
 binding = "BANCO"
 database_name = "sabor-de-familia-pedidos"
-database_id = "TROCAR_PELO_ID_DO_D1_DO_SABOR_DE_FAMILIA"
+database_id = "a0ab1d66-da0c-466f-b540-d0f3640bfede"
