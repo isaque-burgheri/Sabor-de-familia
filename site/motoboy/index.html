@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e1409">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entregas">
+<title>Entregas · {nomeCurto}</title>
+<script src="/loja.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root { --marrom: #2e1409; --brasa: #e8561f; --brasa-esc: #b83a10; --creme: #f6e9d6; --papel: #fff8ee; --borda: #e6d3bb; --texto2: #6b4a3a; --verde: #1f9d55; --verde-esc: #157a41; --vermelho: #c0392b; --rota: #6d3fc0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: "DM Sans", system-ui, Arial, sans-serif; background: var(--creme); color: var(--marrom); font-size: 17px; line-height: 1.4; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.05; }
+  :focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--borda); background: #fff; border-radius: 14px; padding: 12px 16px; font-weight: 700; text-decoration: none; min-height: 50px; text-align: center; }
+  .btn.forte { background: var(--brasa); border-color: var(--brasa); color: #fff; }
+  .btn.verde { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .btn.rota { background: var(--rota); border-color: var(--rota); color: #fff; }
+  .btn.escuro { background: var(--marrom); border-color: var(--marrom); color: var(--creme); }
+  .btn.leve { min-height: 40px; padding: 8px 12px; font-size: .88rem; }
+  .btn:disabled { opacity: .5; }
+  input[type=password] { width: 100%; border: 1px solid var(--borda); border-radius: 12px; background: #fff; padding: 12px 14px; }
+
+  /* entrada */
+  .entrada { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .entrada .caixa { background: var(--papel); border-radius: 24px; padding: 28px; width: min(420px, 100%); }
+  .entrada h1 { font-size: 2.3rem; }
+  .entrada p { color: var(--texto2); margin: 8px 0 14px; }
+  .entrada .btn { width: 100%; margin-top: 12px; }
+  .entrada details { margin-top: 18px; }
+  .entrada summary { cursor: pointer; color: var(--texto2); font-size: .92rem; }
+  .erro { color: var(--vermelho); margin-top: 10px; font-weight: 500; }
+  .moto-grande { font-size: 3.4rem; line-height: 1; margin-bottom: 8px; }
+
+  /* topo */
+  .topo { position: sticky; top: 0; z-index: 20; background: var(--marrom); color: var(--creme); padding: calc(10px + env(safe-area-inset-top)) 14px 10px; box-shadow: 0 8px 20px -14px rgba(0,0,0,.6); }
+  .linha-topo { display: flex; align-items: center; gap: 8px; }
+  .linha-topo h1 { font-size: 1.5rem; margin-right: auto; }
+  .vivo { font-size: .78rem; white-space: nowrap; display: flex; align-items: center; gap: 6px; opacity: .9; }
+  .vivo::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #6fe39a; box-shadow: 0 0 0 0 rgba(111,227,154,.7); animation: pulso 2s infinite; }
+  .vivo.off::before { background: #f08a7e; animation: none; }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 7px rgba(111,227,154,0); } 100% { box-shadow: 0 0 0 0 rgba(111,227,154,0); } }
+  .sair, .tela-btn { white-space: nowrap; background: transparent; border: 1px solid rgba(246,233,214,.35); color: var(--creme); border-radius: 12px; padding: 7px 10px; font-size: .8rem; }
+  .tela-btn.on { border-color: #6fe39a; color: #6fe39a; }
+  .resumo { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+  .resumo::-webkit-scrollbar { display: none; }
+  .resumo span { flex: none; border-radius: 20px; padding: 5px 11px; font-size: .82rem; font-weight: 700; background: rgba(246,233,214,.12); }
+  .resumo span.quente { background: var(--verde); color: #fff; }
+
+  /* alarme */
+  .alarme { position: sticky; top: var(--alto-topo, 96px); z-index: 19; background: var(--verde); color: #fff; padding: 14px; display: flex; align-items: center; gap: 12px; animation: chama 1s ease-in-out infinite alternate; }
+  .alarme b { display: block; font-size: 1.15rem; }
+  .alarme small { opacity: .9; }
+  .alarme .btn { margin-left: auto; flex: none; background: #fff; color: var(--verde-esc); border-color: #fff; min-height: 46px; }
+  @keyframes chama { from { background: var(--verde); } to { background: var(--verde-esc); } }
+
+  main { padding: 6px 14px 20px; }
+  .secao { margin-top: 16px; }
+  .secao h2 { font-size: 1.35rem; display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; }
+  .secao h2 .n { font-family: "DM Sans", sans-serif; font-size: .82rem; background: var(--marrom); color: var(--creme); border-radius: 20px; padding: 1px 9px; }
+  .secao .sub { font-size: .85rem; color: var(--texto2); margin: -4px 2px 8px; }
+  .vazio { text-align: center; color: var(--texto2); padding: 40px 10px; }
+  .vazio b { display: block; font-size: 1.1rem; color: var(--marrom); margin-bottom: 4px; }
+
+  .ped { background: #fff; border: 1px solid var(--borda); border-left: 7px solid var(--c, var(--borda)); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .ped.pronto { --c: var(--verde); box-shadow: 0 0 0 3px rgba(31,157,85,.25); }
+  .ped.rota { --c: var(--rota); }
+  .ped.preparo { --c: #d9a21b; }
+  .ped.novo { --c: var(--brasa); }
+  .ped.fim { --c: #b9a998; opacity: .8; }
+  .ped .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ped .cod { font-family: Anton, Impact, sans-serif; font-size: 1.5rem; letter-spacing: .02em; }
+  .ped .tempo { font-size: .85rem; color: var(--texto2); text-align: right; }
+  .ped .tempo.urgente { color: var(--vermelho); font-weight: 700; }
+  .ped .nome { font-weight: 700; font-size: 1.15rem; margin-top: 4px; }
+  .ped .end { font-size: 1.05rem; margin-top: 6px; padding: 10px 12px; background: var(--papel); border-radius: 12px; }
+  .ped .end::before { content: "📍 "; }
+  .ped .end.falta { color: var(--vermelho); font-weight: 700; }
+  .ped .linha-acao { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-top: 10px; }
+  .ped .mapas a { white-space: nowrap; padding: 12px 8px; font-size: .95rem; }
+  .ped .mapas a.pref { border: 2px solid var(--marrom); }
+  .ped .cobrar { margin-top: 10px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ped .cobrar .troco { width: 100%; font-weight: 500; color: var(--brasa-esc); font-size: .95rem; }
+  .ped .obs { margin-top: 6px; font-size: .92rem; background: #fff4ec; border-radius: 10px; padding: 8px 10px; }
+  .ped details { margin-top: 8px; font-size: .92rem; }
+  .ped summary { cursor: pointer; color: var(--texto2); font-weight: 500; padding: 4px 0; }
+  .ped details ul { list-style: none; padding: 4px 0 0 4px; }
+  .ped details li + li { margin-top: 3px; }
+  .ped details li small { display: block; color: var(--brasa-esc); }
+  .ped .principal { width: 100%; margin-top: 12px; min-height: 58px; font-size: 1.08rem; }
+  .ped .desfazer { border: 0; background: none; color: var(--texto2); text-decoration: underline; font-size: .85rem; margin-top: 8px; padding: 4px; }
+  .ped.compacto { padding: 11px 14px; }
+  .ped.compacto .nome { font-size: 1rem; }
+  .ped.compacto .end { font-size: .92rem; padding: 6px 10px; background: none; padding-left: 0; }
+
+  /* ganho da corrida (destaque estilo app de motorista) */
+  .ganho { display: flex; align-items: stretch; justify-content: space-between; gap: 12px; background: #111; color: #fff; border-radius: 14px; padding: 12px 14px; margin: 10px 0 4px; }
+  .ganho small { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #b9b9b9; font-weight: 700; }
+  .ganho .valor { font-family: Anton, Impact, sans-serif; font-size: 2.6rem; line-height: 1; color: #3ddc84; letter-spacing: .01em; }
+  .ganho .valor.sem { font-size: 1.4rem; color: #fff; font-family: "DM Sans", sans-serif; font-weight: 700; }
+  .ganho .dist { text-align: right; display: flex; flex-direction: column; justify-content: center; border-left: 1px solid #333; padding-left: 12px; }
+  .ganho .dist b { font-size: 1.45rem; line-height: 1.1; }
+  .ganho-mini { display: inline-block; margin-top: 6px; background: #111; color: #3ddc84; border-radius: 8px; padding: 3px 9px; font-weight: 700; font-size: .88rem; }
+  .ganho-mini span { color: #ddd; font-weight: 500; }
+  .ganhos-dia { background: #111; color: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .ganhos-dia small { display: block; color: #b9b9b9; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .ganhos-dia .valor { font-family: Anton, Impact, sans-serif; font-size: 2.2rem; color: #3ddc84; line-height: 1; }
+  .ganhos-dia .lado { text-align: right; font-size: .88rem; color: #ddd; }
+  .resumo span.grana { background: #111; color: #3ddc84; }
+  .etapas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 10px; }
+  .etapas span { font-size: .66rem; text-align: center; color: var(--texto2); padding-top: 6px; border-top: 4px solid #eadcc8; text-transform: uppercase; letter-spacing: .03em; font-weight: 700; }
+  .etapas span.feito { border-color: var(--c); color: var(--marrom); }
+  .etapas span.agora { border-color: var(--c); color: var(--c); }
+
+  .rota-todas { width: 100%; margin-bottom: 10px; }
+  .turno { background: var(--papel); border-radius: 14px; padding: 12px 14px; font-size: .95rem; margin-bottom: 10px; }
+  .turno b { font-size: 1.05rem; }
+  .fim-linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: .92rem; }
+  .fim-linha.cancelado span:first-child { text-decoration: line-through; color: var(--texto2); }
+
+  .aviso { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; background: var(--marrom); color: var(--creme); padding: 12px 18px; border-radius: 30px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(100vw - 24px); text-align: center; }
+  .aviso.verde { background: var(--verde); color: #fff; }
+</style>
+</head>
+<body>
+
+<section class="entrada" id="entrar" hidden>
+  <div class="caixa">
+    <div class="moto-grande" aria-hidden="true">🛵</div>
+    <h1>Entregas</h1>
+    <p data-loja-texto="{nome}. Abra o link de acesso que o restaurante mandou para você no WhatsApp.">Sabor de Família. Abra o link de acesso que o restaurante mandou para você no WhatsApp.</p>
+    <p class="erro" id="erro-acesso" hidden></p>
+    <details>
+      <summary>Sou do restaurante: entrar com a senha do painel</summary>
+      <form id="form-entrar">
+        <input type="password" id="senha" autocomplete="current-password" aria-label="Senha do painel" required style="margin-top:10px">
+        <button class="btn escuro" id="btn-entrar">Entrar</button>
+        <p class="erro" id="erro-entrar" hidden></p>
+      </form>
+    </details>
+  </div>
+</section>
+
+<section class="entrada" id="comecar" hidden>
+  <div class="caixa">
+    <div class="moto-grande" aria-hidden="true">🛵</div>
+    <h1>Bom turno!</h1>
+    <p>Toque abaixo para ligar o som dos avisos. Deixe esta tela aberta: quando um pedido ficar pronto, o celular toca e vibra.</p>
+    <button class="btn forte" type="button" id="btn-comecar">Começar</button>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <div class="topo" id="topo">
+    <div class="linha-topo">
+      <h1>Entregas</h1>
+      <span class="vivo" id="vivo">ao vivo</span>
+      <button type="button" class="tela-btn" id="tela-btn" hidden>Tela ligada</button>
+      <button type="button" class="sair" id="sair">Sair</button>
+    </div>
+    <div class="resumo" id="resumo"></div>
+  </div>
+  <div class="alarme" id="alarme" hidden role="alert">
+    <div><b id="alarme-tit">Pedido pronto!</b><small id="alarme-sub">Venha retirar no balcão</small></div>
+    <button type="button" class="btn" id="alarme-ok">Estou indo</button>
+  </div>
+  <main id="lista"></main>
+</div>
+
+<div class="aviso" id="aviso" hidden role="status"></div>
+
+<script src="motoboy.js"></script>
+</body>
+</html>

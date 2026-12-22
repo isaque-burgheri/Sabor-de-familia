@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Painel · {nomeCurto}</title>
+<script src="/loja.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root { --marrom: #2e1409; --brasa: #e8561f; --brasa-esc: #b83a10; --creme: #f6e9d6; --papel: #fff8ee; --borda: #e6d3bb; --texto2: #6b4a3a; --verde: #1f9d55; --vermelho: #c0392b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "DM Sans", system-ui, Arial, sans-serif; background: var(--creme); color: var(--marrom); font-size: 17px; line-height: 1.45; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  h1, h2, h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.05; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 14px; padding: 13px 20px; font-weight: 700; cursor: pointer; background: #fff; border: 1px solid var(--borda); text-decoration: none; }
+  .btn.forte { background: var(--brasa); color: #fff; border-color: var(--brasa); }
+  .btn.escuro { background: var(--marrom); color: var(--creme); border-color: var(--marrom); }
+  .btn.perigo { color: var(--vermelho); border-color: #f0c4be; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  :focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
+  input[type=text], input[type=password], input[inputmode], textarea, select { width: 100%; border: 1px solid var(--borda); border-radius: 12px; background: #fff; padding: 12px 14px; }
+  textarea { min-height: 90px; resize: vertical; }
+  label.campo { display: block; font-weight: 700; margin: 18px 0 8px; }
+  label.campo small { font-weight: 400; color: var(--texto2); }
+
+  /* login */
+  #entrar { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  #entrar form { background: var(--papel); border-radius: 24px; padding: 32px; width: min(420px, 100%); box-shadow: 0 20px 50px -30px rgba(46,20,9,.5); }
+  #entrar h1 { font-size: 2.2rem; }
+  #entrar p { color: var(--texto2); margin-top: 6px; }
+  #entrar .btn { width: 100%; margin-top: 18px; }
+  .erro { color: var(--vermelho); margin-top: 12px; font-weight: 500; }
+
+  /* topo */
+  header { background: var(--marrom); color: var(--creme); position: sticky; top: 0; z-index: 10; }
+  header .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  header h1 { font-size: 1.5rem; margin-right: auto; }
+  header .btn { padding: 9px 14px; font-size: .92rem; background: transparent; color: var(--creme); border-color: rgba(246,233,214,.35); }
+  #situacao { font-size: .9rem; opacity: .85; }
+  #situacao.ok::before { content: "✓ "; color: #6fe39a; }
+
+  .abas { display: flex; gap: 8px; overflow-x: auto; padding: 18px 0 6px; }
+  .abas button { flex: none; border: 1px solid var(--borda); background: #fff; border-radius: 30px; padding: 9px 18px; font-weight: 500; cursor: pointer; }
+  .abas button.ativa { background: var(--marrom); color: var(--creme); border-color: var(--marrom); }
+  .cab-cat { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .cab-cat h2 { font-size: 2rem; margin-right: auto; }
+  .dica { background: var(--papel); border-radius: 14px; padding: 12px 16px; color: var(--texto2); margin-top: 14px; font-size: .95rem; }
+
+  .lista { display: grid; gap: 10px; margin: 18px 0 60px; }
+  .linha { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--borda); border-radius: 18px; padding: 12px; }
+  .linha.fora { opacity: .55; }
+  .linha .mini { width: 74px; height: 74px; border-radius: 12px; object-fit: cover; background: var(--creme); display: grid; place-items: center; font-size: .75rem; color: var(--texto2); text-align: center; }
+  .linha b { display: block; font-size: 1.05rem; }
+  .linha .precos { color: var(--brasa-esc); font-weight: 700; font-size: .95rem; }
+  .linha .marcas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: .9rem; }
+  .linha .marcas label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .linha .marcas input { width: 20px; height: 20px; accent-color: var(--brasa); }
+  .linha .lado { display: flex; gap: 6px; align-items: center; }
+  .linha .seta { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--borda); background: #fff; cursor: pointer; }
+
+  /* ficha */
+  dialog { border: 0; border-radius: 22px; padding: 0; width: min(640px, 100vw); max-height: 94vh; margin: auto; background: var(--papel); color: var(--marrom); }
+  dialog::backdrop { background: rgba(20, 10, 5, .55); }
+  dialog form { display: flex; flex-direction: column; max-height: 94vh; }
+  .corpo { overflow-y: auto; padding: 24px; }
+  .corpo h2 { font-size: 1.9rem; }
+  .rodape { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 24px; border-top: 1px solid var(--borda); background: var(--papel); }
+  .rodape .forte { margin-left: auto; }
+  .foto-area { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: center; }
+  .foto-area .previa { width: 180px; aspect-ratio: 16 / 10; border-radius: 14px; object-fit: cover; background: var(--creme); border: 1px dashed var(--borda); display: grid; place-items: center; color: var(--texto2); font-size: .85rem; }
+  .foto-area .botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opcao-linha { display: grid; grid-template-columns: 1fr 150px 44px; gap: 8px; margin-bottom: 8px; }
+  .x { border: 1px solid var(--borda); background: #fff; border-radius: 12px; cursor: pointer; font-size: 1.1rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--borda); border-radius: 30px; padding: 6px 8px 6px 14px; }
+  .chip button { border: 0; background: var(--creme); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; }
+  .junto { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .caixa { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-weight: 500; cursor: pointer; }
+  .caixa input { width: 22px; height: 22px; accent-color: var(--brasa); }
+  .aviso-topo { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--marrom); color: var(--creme); padding: 12px 20px; border-radius: 30px; font-weight: 500; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  [hidden] { display: none !important; }
+
+  /* telas */
+  .telas { display: flex; gap: 4px; background: rgba(246,233,214,.12); border-radius: 30px; padding: 4px; margin-right: auto; }
+  .telas button { border: 0; background: transparent; color: var(--creme); border-radius: 30px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+  .telas button.ativa { background: var(--creme); color: var(--marrom); }
+  .telas .badge { background: var(--brasa); color: #fff; border-radius: 20px; padding: 1px 8px; font-size: .8rem; margin-left: 4px; }
+  header h1 { margin-right: 6px; }
+
+  /* quadro de pedidos */
+  .largo { max-width: 1500px; }
+  .cab-ped { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .cab-ped h2 { font-size: 2rem; margin-right: auto; }
+  .cab-ped small { color: var(--texto2); font-size: .85rem; }
+  .quadro { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 14px; max-width: 1500px; margin: 0 auto; padding: 16px 18px 60px; align-items: start; }
+  .coluna { background: #f0dfc8; border-radius: 18px; padding: 12px; min-height: 220px; transition: outline-color .15s; outline: 3px dashed transparent; outline-offset: -3px; }
+  .coluna.alvo { outline-color: var(--brasa); }
+  .coluna h3 { font-size: 1.2rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 4px 4px; }
+  .coluna h3 .n { font-family: "DM Sans", sans-serif; background: var(--marrom); color: var(--creme); border-radius: 20px; padding: 1px 10px; font-size: .85rem; }
+  .coluna .sub { font-size: .82rem; color: var(--texto2); padding: 0 4px 10px; }
+  .coluna .vazia { color: var(--texto2); font-size: .9rem; padding: 14px 4px; text-align: center; }
+  .cartao { --cor: #7a5a48; --tinta: #fbf6f1; background: var(--tinta); border-radius: 14px; padding: 0 12px 12px; margin-bottom: 10px; border: 1px solid var(--borda); border-left: 6px solid var(--cor); box-shadow: 0 8px 16px -14px rgba(46,20,9,.6); overflow: hidden; }
+  .cartao.site { --cor: var(--brasa); --tinta: #fff7f1; }
+  .cartao.mesa { --cor: #1d6fa5; --tinta: #f3f8fc; }
+  .cartao.manual { --cor: #7a5a48; --tinta: #fbf6f1; }
+  .cartao .faixa { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 -12px 8px -6px; padding: 7px 12px; background: var(--cor); color: #fff; font-weight: 700; font-size: .82rem; }
+  .cartao .num-mesa { white-space: nowrap; font-family: Anton, Impact, sans-serif; font-size: 1.25rem; font-weight: 400; text-transform: uppercase; letter-spacing: .02em; line-height: 1; }
+  .cartao li.pessoa-cab { margin-top: 8px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #1d6fa5; }
+  .cartao li.pessoa-cab:first-child { margin-top: 0; }
+  .legenda-cores { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--texto2); margin-top: 8px; }
+  .legenda-cores span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  .cartao[draggable=true] { cursor: grab; }
+  .cartao.arrastando { opacity: .4; }
+  .cartao .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; color: var(--texto2); }
+  .cartao .cod { font-weight: 700; color: var(--marrom); font-size: .95rem; }
+  .cartao.atrasado .tempo { color: var(--vermelho); font-weight: 700; }
+  .cartao .quem { font-weight: 700; font-size: 1.05rem; margin-top: 6px; }
+  .cartao .modo { font-size: .9rem; color: var(--texto2); }
+  .cartao .contato { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font-size: .92rem; }
+  .cartao .contato a { color: var(--marrom); font-weight: 700; text-decoration: none; }
+  .cartao .contato a.zap { color: #fff; background: #1f9d55; border-radius: 8px; padding: 3px 9px; font-size: .8rem; }
+  .cartao .sem-tel { color: var(--texto2); font-size: .85rem; }
+  input.erro { border-color: var(--vermelho) !important; box-shadow: 0 0 0 3px rgba(192,57,43,.15); }
+  .cartao ul { list-style: none; margin: 8px 0; padding: 8px 0; border-top: 1px dashed var(--borda); border-bottom: 1px dashed var(--borda); font-size: .95rem; }
+  .cartao li + li { margin-top: 4px; }
+  .cartao li small { display: block; color: var(--brasa-esc); font-size: .85rem; }
+  .cartao .extra { font-size: .88rem; margin-top: 4px; }
+  /* caixa e relatório */
+  #tela-numeros .segmento label { min-width: 90px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+  .kpi { background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 14px 16px; }
+  .kpi small { display: block; color: var(--texto2); font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 2rem; line-height: 1.1; margin-top: 2px; }
+  .kpi span { font-size: .85rem; color: var(--texto2); }
+  .blocos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .bloco { background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 14px 16px; }
+  .bloco h3 { font-size: 1.15rem; margin-bottom: 10px; }
+  .barra-linha { display: grid; grid-template-columns: minmax(90px, 1.3fr) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; padding: 4px 0; }
+  .barra-linha .rot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra-linha .barra { height: 10px; background: #f3e7d6; border-radius: 6px; overflow: hidden; }
+  .barra-linha .barra i { display: block; height: 100%; background: var(--brasa); border-radius: 6px; }
+  .barra-linha .val { font-weight: 700; white-space: nowrap; font-size: .85rem; }
+  .bloco .par { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--borda); font-size: .95rem; }
+  .bloco .par.destaque { border: 0; background: #111; color: #fff; border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .bloco .par.destaque b { color: #3ddc84; font-size: 1.2rem; }
+  .perigo { margin-top: 22px; border: 1px solid #e7b4ad; background: #fdf0ee; border-radius: 14px; padding: 12px 14px; }
+  .perigo b { color: #a3271b; }
+  .perigo p { font-size: .88rem; margin: 4px 0 10px; color: #6b3a33; }
+  #zerar-btn:not(:disabled) { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .cartao .volta { display: inline-block; margin-top: 4px; background: #fff1c7; color: #8a5a00; border-radius: 8px; padding: 2px 8px; font-size: .78rem; font-weight: 700; }
+  .cartao .volta.primeira { background: #e3f0fa; color: #1d6fa5; }
+  .p-volta { margin-top: 8px; background: #fff1c7; color: #8a5a00; border-radius: 10px; padding: 8px 12px; font-size: .92rem; font-weight: 500; }
+  input[type=date] { border: 1px solid var(--borda); border-radius: 12px; background: #fff; padding: 10px 12px; }
+  .cartao .taxa-linha { display: flex; justify-content: space-between; font-size: .9rem; margin-top: 4px; }
+  .cartao .tot { display: flex; justify-content: space-between; font-weight: 700; margin-top: 6px; }
+  .cartao .acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .cartao .acoes .btn { padding: 9px 12px; font-size: .88rem; border-radius: 10px; }
+  .cartao .acoes .forte { flex: 1; }
+  .cartao.cancelado { opacity: .6; }
+  .cartao.cancelado .quem, .cartao.cancelado ul { text-decoration: line-through; }
+  .soma-dia { font-size: .9rem; font-weight: 700; padding: 4px 4px 10px; color: var(--verde); }
+
+  /* ficha de pedido */
+  .item-ped { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 10px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr 84px 44px; gap: 8px; }
+  .item-ped .livre { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 130px; gap: 8px; }
+  .item-ped .obs-item { grid-column: 1 / -1; }
+  .item-ped input[type=number] { width: 100%; border: 1px solid var(--borda); border-radius: 12px; padding: 12px 10px; text-align: center; }
+  .segmento { display: flex; gap: 8px; flex-wrap: wrap; }
+  .segmento label { flex: 1; min-width: 110px; }
+  .segmento input { position: absolute; opacity: 0; }
+  .segmento span { display: block; text-align: center; border: 1px solid var(--borda); background: #fff; border-radius: 12px; padding: 11px; cursor: pointer; font-weight: 500; }
+  .segmento input:checked + span { background: var(--marrom); color: var(--creme); border-color: var(--marrom); }
+  .segmento input:focus-visible + span { outline: 3px solid var(--brasa); outline-offset: 2px; }
+  .total-ped { font-size: 1.3rem; font-weight: 700; margin-top: 18px; }
+
+  .cartao .rota { margin-top: 6px; font-size: .86rem; font-weight: 700; border-radius: 8px; padding: 5px 9px; background: #fff1c7; color: #8a5a00; }
+  .cartao .rota.saiu { background: #ece4fa; color: #6d3fc0; }
+  .rota-sugerida { background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
+  .rota-sugerida h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .rota-sugerida p { color: var(--texto2); font-size: .92rem; }
+  .rota-sugerida ol { margin: 8px 0 10px 20px; }
+  .rota-sugerida li { padding: 2px 0; }
+  .grade-aj { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grade-aj input { width: 100%; }
+  @media (max-width: 620px) { .grade-aj { grid-template-columns: 1fr; } }
+  .cartao .acoes .imp { padding: 9px 10px; }
+  .cartao .acoes .imp.feito { color: var(--verde); border-color: #bfe3cd; }
+
+  /* comanda impressa */
+  #impressao { display: none; }
+  @media print {
+    @page { margin: 3mm; }
+    body { background: #fff; }
+    body > *:not(#impressao) { display: none !important; }
+    #impressao { display: block; width: 72mm; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.3; }
+    #impressao[data-papel="58"] { width: 48mm; font-size: 9pt; }
+    #impressao[data-papel="a4"] { width: 110mm; font-size: 12pt; }
+    .comanda { break-after: page; padding-bottom: 6mm; }
+    .comanda:last-child { break-after: auto; }
+    .c-loja { text-align: center; font-size: .85em; text-transform: uppercase; letter-spacing: .05em; }
+    .c-grande { text-align: center; font-size: 2em; font-weight: 700; text-transform: uppercase; line-height: 1.1; margin: 1mm 0; }
+    .c-par { display: flex; justify-content: space-between; gap: 2mm; }
+    .c-par span:last-child { white-space: nowrap; }
+    .c-cod { font-weight: 700; font-size: 1.15em; }
+    .c-peq { font-size: .85em; }
+    .c-cli { font-weight: 700; font-size: 1.15em; margin-top: 1mm; }
+    .c-end { font-weight: 700; margin-top: 1mm; }
+    .c-sep { border-top: 1px dashed #000; margin: 2mm 0; }
+    .c-pessoa { font-weight: 700; text-transform: uppercase; font-size: .9em; margin-top: 2mm; }
+    .c-item { font-size: 1.25em; font-weight: 700; margin-top: 1mm; }
+    .c-obs-item { font-size: 1.1em; padding-left: 4mm; }
+    .c-obs { font-weight: 700; font-size: 1.1em; border: 1px solid #000; padding: 1.5mm; margin-bottom: 2mm; }
+    .c-total { font-weight: 700; font-size: 1.2em; }
+    .c-par.c-taxa { margin-top: 1mm; }
+    .c-corte { text-align: center; margin: 5mm 0 3mm; }
+  }
+
+  @media (max-width: 900px) {
+    .quadro { grid-template-columns: repeat(4, 84vw); overflow-x: auto; scroll-snap-type: x mandatory; }
+    .coluna { scroll-snap-align: center; }
+  }
+
+  @media (max-width: 620px) {
+    .linha { grid-template-columns: 60px 1fr; }
+    .linha .mini { width: 60px; height: 60px; }
+    .linha .lado { grid-column: 1 / -1; justify-content: flex-end; }
+    .foto-area { grid-template-columns: 1fr; }
+    .foto-area .previa { width: 100%; }
+    .opcao-linha { grid-template-columns: 1fr 110px 44px; }
+    dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100%; border-radius: 0; }
+    dialog form { max-height: 100vh; height: 100%; }
+    .corpo { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<section id="entrar">
+  <form id="form-entrar">
+    <h1>Painel</h1>
+    <p data-loja-texto="{nome}. Digite a senha para ver os pedidos e editar o cardápio.">Sabor de Família. Digite a senha para ver os pedidos e editar o cardápio.</p>
+    <label class="campo" for="senha">Senha</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
+    <button class="btn forte" id="btn-entrar">Entrar</button>
+    <p class="erro" id="erro-entrar" hidden></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="wrap">
+      <h1 data-loja="nomeCurto">Sabor de Família</h1>
+      <nav class="telas" aria-label="Telas">
+        <button type="button" data-tela="pedidos" class="ativa">Pedidos<span class="badge" id="badge" hidden></span></button>
+        <button type="button" data-tela="cardapio">Cardápio</button>
+        <button type="button" data-tela="numeros">Caixa e relatório</button>
+        <button type="button" data-tela="fidelidade">Fidelidade</button>
+      </nav>
+      <span id="situacao" class="ok">Tudo salvo</span>
+      <a class="btn" href="/cozinha/" target="_blank" rel="noopener">👨‍🍳 Cozinha</a>
+      <a class="btn" href="/garcom/" target="_blank" rel="noopener">Tela do garçom</a>
+      <button class="btn" type="button" id="motoboy">🛵 Motoboy</button>
+      <a class="btn" href="/" target="_blank" rel="noopener">Ver o site</a>
+      <button class="btn" type="button" id="sair">Sair</button>
+    </div>
+  </header>
+
+  <section id="tela-pedidos">
+    <div class="wrap largo cab-ped">
+      <h2>Pedidos de hoje</h2>
+      <small id="atualizado"></small>
+      <button class="btn" type="button" id="som">🔔 Som ligado</button>
+      <button class="btn" type="button" id="impressao-cfg">🖨️ Impressão</button>
+      <button class="btn" type="button" id="ajustes-btn">⚙️ Ajustes</button>
+      <button class="btn forte" type="button" id="novo-pedido">+ Novo pedido</button>
+    </div>
+    <p class="wrap largo dica">Pedidos enviados pelo site entram sozinhos em <b>Novos</b>, com o mesmo código da mensagem do WhatsApp. Confira se a mensagem chegou antes de começar. Use os botões ou arraste o cartão para mudar de etapa.
+      <span class="legenda-cores"><span style="--c: var(--brasa)">Site (WhatsApp)</span><span style="--c: #1d6fa5">Salão (garçom)</span><span style="--c: #7a5a48">Balcão / telefone</span></span></p>
+    <div class="wrap largo" id="rota-box" hidden></div>
+    <div class="quadro" id="quadro"></div>
+  </section>
+
+  <main class="wrap largo" id="tela-numeros" hidden>
+    <div class="cab-ped">
+      <h2>Caixa e relatório</h2>
+      <div class="segmento" id="periodo" style="flex:none">
+        <label><input type="radio" name="periodo" value="dia" checked><span>Um dia</span></label>
+        <label><input type="radio" name="periodo" value="7"><span>7 dias</span></label>
+        <label><input type="radio" name="periodo" value="30"><span>30 dias</span></label>
+        <label><input type="radio" name="periodo" value="mes"><span>Este mês</span></label>
+      </div>
+      <input type="date" id="dia" aria-label="Dia do caixa" style="width:auto">
+      <button class="btn" type="button" id="imprimir-caixa">🖨️ Imprimir</button>
+    </div>
+    <div id="numeros"></div>
+  </main>
+
+  <main class="wrap" id="tela-fidelidade" hidden>
+    <div class="cab-ped">
+      <h2>Cartão fidelidade</h2>
+    </div>
+    <p class="dica">O cliente se cadastra em <b>/fidelidade</b> (QR na mesa/balcão) e ganha 1 selo a cada pedido finalizado. Completou, o prêmio é resgatado aqui pelo telefone ou pelo código do cartão. O programa só vale depois de ligar abaixo, com o prêmio definido.</p>
+    <div class="kpis" id="fid-numeros"></div>
+    <div class="blocos">
+      <section class="bloco">
+        <h3>Regra do programa</h3>
+        <label class="caixa"><input type="checkbox" id="fid-ativo"> Programa valendo para os clientes</label>
+        <label class="campo" for="fid-selos">Selos para completar</label>
+        <input type="text" id="fid-selos" inputmode="numeric" maxlength="2" style="width:110px">
+        <label class="campo" for="fid-premio">Prêmio <small>(o que o cliente ganha ao completar)</small></label>
+        <input type="text" id="fid-premio" maxlength="120" placeholder="Ex.: 1 lanche da casa">
+        <label class="campo" for="fid-minimo">Valor mínimo do pedido <small>(0 = qualquer pedido conta)</small></label>
+        <input type="text" id="fid-minimo" inputmode="decimal" maxlength="10" style="width:140px">
+        <div style="margin-top:16px"><button class="btn forte" type="button" id="fid-salvar-regra">Salvar regra</button></div>
+      </section>
+      <section class="bloco">
+        <h3>Cliente no balcão</h3>
+        <label class="campo" for="fid-busca">Telefone ou código do cartão</label>
+        <div class="junto">
+          <input type="text" id="fid-busca" maxlength="30" placeholder="(11) 99999-9999 ou ABC123">
+          <button class="btn escuro" type="button" id="fid-buscar">Buscar</button>
+        </div>
+        <div id="fid-cliente" style="margin-top:14px"></div>
+      </section>
+    </div>
+    <div id="fid-wallet"></div>
+    <div id="fid-erros"></div>
+  </main>
+
+  <main class="wrap" id="tela-cardapio" hidden>
+    <nav class="abas" id="abas" aria-label="Categorias"></nav>
+    <div class="cab-cat">
+      <h2 id="titulo-cat"></h2>
+      <button class="btn" type="button" id="editar-cat">Editar categoria</button>
+      <button class="btn forte" type="button" id="novo">+ Novo item</button>
+    </div>
+    <p class="dica">Desmarque <b>No cardápio</b> para esconder um item sem apagar. Marque <b>Esgotado hoje</b> quando acabar; ele continua aparecendo, mas não dá para pedir. As setas mudam a ordem.</p>
+    <div class="lista" id="lista"></div>
+  </main>
+</div>
+
+<dialog id="ficha">
+  <form method="dialog" id="form-ficha">
+    <div class="corpo">
+      <h2 id="ficha-titulo">Item</h2>
+
+      <label class="campo">Foto <small>(opcional)</small></label>
+      <div class="foto-area">
+        <div class="previa" id="previa">Sem foto</div>
+        <div>
+          <div class="botoes">
+            <label class="btn escuro" for="arquivo">Escolher foto</label>
+            <button class="btn perigo" type="button" id="tirar-foto">Remover foto</button>
+          </div>
+          <input type="file" id="arquivo" accept="image/*" hidden>
+          <p class="dica" style="margin-top: 10px">Prefira foto deitada, com o prato no centro.</p>
+        </div>
+      </div>
+
+      <label class="campo" for="f-nome">Nome</label>
+      <input type="text" id="f-nome" maxlength="80" required>
+
+      <label class="campo" for="f-desc">Descrição <small>(o que vem no prato)</small></label>
+      <textarea id="f-desc" maxlength="400"></textarea>
+
+      <label class="campo">Opções e preços <small>(deixe o preço vazio para "consultar no WhatsApp")</small></label>
+      <div id="opcoes"></div>
+      <button class="btn" type="button" id="mais-opcao">+ Adicionar opção</button>
+
+      <label class="campo">Adicionais pagos <small>(o cliente marca e o valor soma no item)</small></label>
+      <div id="adicionais"></div>
+      <button class="btn" type="button" id="mais-adicional">+ Adicionar adicional</button>
+
+      <label class="campo">Ingredientes que o cliente pode tirar <small>(aparecem como "Sem ...")</small></label>
+      <div class="chips" id="chips"></div>
+      <div class="junto">
+        <input type="text" id="novo-ing" placeholder="Ex.: cebola" maxlength="40">
+        <button class="btn" type="button" id="add-ing">Adicionar</button>
+      </div>
+
+      <label class="campo" for="f-cat">Categoria</label>
+      <select id="f-cat"></select>
+
+      <label class="campo" for="f-estacao">Estação da cozinha <small>(onde este item é feito; aparece na tela /cozinha)</small></label>
+      <input type="text" id="f-estacao" maxlength="24" list="estacoes-lista" placeholder="Ex.: chapa">
+      <datalist id="estacoes-lista">
+        <option value="chapa"></option>
+        <option value="fritura"></option>
+        <option value="montagem"></option>
+        <option value="bebidas"></option>
+        <option value="cozinha"></option>
+      </datalist>
+
+      <label class="caixa"><input type="checkbox" id="f-destaque"> Destacar este item (cartão grande)</label>
+      <label class="campo" for="f-tag">Etiqueta <small>(opcional, ex.: "O carro-chefe")</small></label>
+      <input type="text" id="f-tag" maxlength="30">
+    </div>
+    <div class="rodape">
+      <button class="btn perigo" type="button" id="excluir">Excluir item</button>
+      <button class="btn" value="cancelar" formnovalidate>Cancelar</button>
+      <button class="btn forte" value="salvar" id="salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha-cat">
+  <form method="dialog">
+    <div class="corpo">
+      <h2>Categoria</h2>
+      <label class="campo" for="c-nome">Nome</label>
+      <input type="text" id="c-nome" maxlength="40" required>
+      <label class="campo" for="c-texto">Texto abaixo do nome <small>(opcional)</small></label>
+      <textarea id="c-texto" maxlength="300"></textarea>
+      <label class="campo" for="c-nota">Aviso no fim da lista <small>(opcional, ex.: o que vem no combo)</small></label>
+      <textarea id="c-nota" maxlength="300"></textarea>
+    </div>
+    <div class="rodape">
+      <button class="btn perigo" type="button" id="excluir-cat">Excluir categoria</button>
+      <button class="btn" type="button" id="nova-cat">+ Nova categoria</button>
+      <button class="btn" value="cancelar" formnovalidate>Cancelar</button>
+      <button class="btn forte" value="salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha-ped">
+  <form method="dialog" id="form-ped">
+    <div class="corpo">
+      <h2 id="ped-titulo">Novo pedido</h2>
+
+      <label class="campo" for="p-cliente">Nome do cliente <small id="p-nome-regra">*</small></label>
+      <input type="text" id="p-cliente" maxlength="60" placeholder="Ex.: Maria ou Mesa 3">
+
+      <label class="campo" for="p-telefone">Telefone com DDD <small id="p-tel-regra">(obrigatório para entrega e retirada)</small></label>
+      <input type="tel" id="p-telefone" maxlength="20" inputmode="tel" placeholder="(11) 90000-0000">
+      <div class="p-volta" id="p-volta" hidden></div>
+
+      <label class="campo">Como vai receber</label>
+      <div class="segmento" id="p-modo">
+        <label><input type="radio" name="p-modo" value="Entrega"><span>Entrega</span></label>
+        <label><input type="radio" name="p-modo" value="Retirada"><span>Retirada</span></label>
+        <label><input type="radio" name="p-modo" value="Comer no local" checked><span>Comer no local</span></label>
+      </div>
+      <div id="p-mesa-box">
+        <label class="campo" for="p-mesa">Mesa <small>(opcional; com mesa, o nome deixa de ser obrigatório)</small></label>
+        <input type="text" id="p-mesa" maxlength="10" placeholder="Ex.: 5">
+      </div>
+      <div id="p-endereco-box">
+        <label class="campo" for="p-endereco">Endereço</label>
+        <input type="text" id="p-endereco" maxlength="200" placeholder="Rua, número - bairro (ou com CEP)">
+        <label class="campo" for="p-taxa">Taxa de entrega <small id="p-km">(calcula sozinho pelo endereço; dá para mudar)</small></label>
+        <div class="junto">
+          <input type="text" id="p-taxa" inputmode="decimal" placeholder="R$ 0,00">
+          <button class="btn" type="button" id="p-calcular">Calcular</button>
+        </div>
+      </div>
+
+      <label class="campo">Itens</label>
+      <div id="p-itens"></div>
+      <button class="btn" type="button" id="p-mais">+ Adicionar item</button>
+
+      <label class="campo">Pagamento</label>
+      <div class="segmento">
+        <label><input type="radio" name="p-pag" value="Pix" checked><span>Pix</span></label>
+        <label><input type="radio" name="p-pag" value="Cartão"><span>Cartão</span></label>
+        <label><input type="radio" name="p-pag" value="Dinheiro"><span>Dinheiro</span></label>
+      </div>
+      <div id="p-troco-box">
+        <label class="campo" for="p-troco">Troco para</label>
+        <input type="text" id="p-troco" maxlength="30" placeholder="Ex.: R$ 100">
+      </div>
+
+      <label class="campo" for="p-obs">Observação <small>(opcional)</small></label>
+      <textarea id="p-obs" maxlength="400"></textarea>
+
+      <p class="total-ped" id="p-total">Total: R$ 0,00</p>
+    </div>
+    <div class="rodape">
+      <button class="btn" value="cancelar" formnovalidate>Fechar</button>
+      <button class="btn forte" value="salvar" id="p-salvar">Salvar pedido</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha-imp">
+  <form method="dialog" id="form-imp">
+    <div class="corpo">
+      <h2>Impressão da comanda</h2>
+      <p class="dica">Cada cartão do quadro tem o botão 🖨️. A comanda da cozinha sai sem preços, com os itens separados por pessoa quando vem do garçom.</p>
+      <label class="campo">Papel da impressora</label>
+      <div class="segmento">
+        <label><input type="radio" name="imp-papel" value="80"><span>Bobina 80 mm</span></label>
+        <label><input type="radio" name="imp-papel" value="58"><span>Bobina 58 mm</span></label>
+        <label><input type="radio" name="imp-papel" value="a4"><span>Folha comum</span></label>
+      </div>
+      <label class="campo">Imprimir sozinho</label>
+      <div class="segmento">
+        <label><input type="radio" name="imp-auto" value="nunca"><span>Só no botão</span></label>
+        <label><input type="radio" name="imp-auto" value="preparo"><span>Ao começar preparo</span></label>
+        <label><input type="radio" name="imp-auto" value="novo"><span>Assim que chegar</span></label>
+      </div>
+      <label class="caixa"><input type="checkbox" id="imp-precos"> Em entrega e retirada, imprimir junto a via com preços e endereço (vai na sacola)</label>
+      <p class="dica">Vale só para este computador. Para sair direto, sem a janela de impressão, abra o painel por um atalho do Chrome com <b>--kiosk-printing</b> (o guia explica).</p>
+    </div>
+    <div class="rodape">
+      <button class="btn" type="button" id="imp-teste">Imprimir teste</button>
+      <button class="btn" value="cancelar" formnovalidate>Fechar</button>
+      <button class="btn forte" value="salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha-ajustes">
+  <form method="dialog" id="form-ajustes">
+    <div class="corpo">
+      <h2>Ajustes da loja</h2>
+      <label class="campo">Pix <small>(o site mostra o QR Code com o valor exato do pedido)</small></label>
+      <input type="text" id="aj-pix-chave" maxlength="77" placeholder="Chave Pix: CNPJ, CPF, e-mail, telefone (+55...) ou aleatória">
+      <p class="dica" id="aj-pix-aviso" style="margin-top:8px"></p>
+      <div class="junto" style="margin-top:8px; grid-template-columns: 1fr 1fr">
+        <input type="text" id="aj-pix-nome" maxlength="25" placeholder="Nome do recebedor (sem acento)">
+        <input type="text" id="aj-pix-cidade" maxlength="15" placeholder="Cidade (sem acento)">
+      </div>
+      <label class="campo" for="aj-avaliacao">Link de avaliação no Google <small>(Perfil da Empresa no Google › Pedir avaliações › copiar link)</small></label>
+      <input type="text" id="aj-avaliacao" maxlength="300" placeholder="https://g.page/r/.../review">
+      <label class="campo" for="aj-raio">Entrega até quantos km <small>(pela rua, saindo da loja)</small></label>
+      <input type="text" id="aj-raio" inputmode="decimal" maxlength="5" style="width:140px">
+
+      <h2 style="margin-top:26px">Cozinha e delivery em pico</h2>
+      <p class="dica">Tudo nasce desligado: sem mexer aqui, nada muda. A pausa e os limites valem só para pedidos novos <b>do site</b> — garçom e balcão continuam lançando.</p>
+      <label class="caixa"><input type="checkbox" id="aj-pausado"> Pausar pedidos novos do site agora</label>
+      <label class="campo" for="aj-pausa-msg">Mensagem da pausa <small>(o que o cliente lê; vazio usa a mensagem padrão)</small></label>
+      <input type="text" id="aj-pausa-msg" maxlength="200" placeholder="Ex.: Voltamos às 19h, obrigado pela paciência!">
+      <div class="grade-aj">
+        <div>
+          <label class="campo" for="aj-limite-ativos">Limite na cozinha <small>(pedidos ao mesmo tempo; 0 = sem limite)</small></label>
+          <input type="text" id="aj-limite-ativos" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-limite-janela">Limite por janela <small>(pedidos do site; 0 = sem limite)</small></label>
+          <input type="text" id="aj-limite-janela" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-janela-min">Janela em minutos</label>
+          <input type="text" id="aj-janela-min" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-preparo-base">Preparo base (min) <small>(previsão pro cliente)</small></label>
+          <input type="text" id="aj-preparo-base" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-preparo-fila">+ min por pedido na fila</label>
+          <input type="text" id="aj-preparo-fila" inputmode="numeric" maxlength="2">
+        </div>
+        <div>
+          <label class="campo" for="aj-preparo-teto">Teto da previsão (min)</label>
+          <input type="text" id="aj-preparo-teto" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-pico-valor">Taxa de pico: + R$ <small>(0 = desligada)</small></label>
+          <input type="text" id="aj-pico-valor" inputmode="decimal" maxlength="8">
+        </div>
+        <div>
+          <label class="campo" for="aj-pico-pct">Taxa de pico: + % <small>(sobre a taxa; 0 = desligada)</small></label>
+          <input type="text" id="aj-pico-pct" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-pico-inicio">Pico começa às <small>(vazio = sempre)</small></label>
+          <input type="text" id="aj-pico-inicio" maxlength="5" placeholder="18:00">
+        </div>
+        <div>
+          <label class="campo" for="aj-pico-fim">Pico termina às</label>
+          <input type="text" id="aj-pico-fim" maxlength="5" placeholder="21:00">
+        </div>
+        <div>
+          <label class="campo" for="aj-cozinha-alerta">Cozinha: amarelar após (min)</label>
+          <input type="text" id="aj-cozinha-alerta" inputmode="numeric" maxlength="3">
+        </div>
+        <div>
+          <label class="campo" for="aj-cozinha-atraso">Cozinha: vermelho após (min)</label>
+          <input type="text" id="aj-cozinha-atraso" inputmode="numeric" maxlength="3">
+        </div>
+      </div>
+      <div class="perigo">
+        <b>Zerar pedidos</b>
+        <p>Apaga <b>todos</b> os pedidos: quadro, caixa, relatório e contagem de cliente de volta. Use para tirar os testes antes de começar de verdade. O cardápio e estes ajustes continuam. Uma cópia fica guardada por 30 dias.</p>
+        <div class="junto" style="grid-template-columns: 1fr auto">
+          <input type="text" id="zerar-txt" maxlength="5" autocomplete="off" placeholder="Digite ZERAR" aria-label="Digite ZERAR para confirmar">
+          <button class="btn" type="button" id="zerar-btn" disabled>🗑️ Zerar pedidos</button>
+        </div>
+      </div>
+    </div>
+    <div class="rodape">
+      <button class="btn" value="cancelar" formnovalidate>Fechar</button>
+      <button class="btn forte" value="salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha-moto">
+  <form method="dialog">
+    <div class="corpo">
+      <h2>Acesso do motoboy</h2>
+      <p class="dica">Mande este link para o motoboy. Ele abre a tela de entregas sem a senha do painel e só vê pedidos de <b>Entrega</b>: quando vão para a chapa, quando ficam prontos e os dados do cliente.</p>
+      <label class="campo" for="moto-link">Link</label>
+      <input type="text" id="moto-link" readonly>
+      <div class="chips" style="margin-top:10px">
+        <button class="btn escuro" type="button" id="moto-copiar">Copiar link</button>
+        <a class="btn" id="moto-zap" href="#" target="_blank" rel="noopener" style="background:#1f9d55;color:#fff;border-color:#1f9d55">Mandar no WhatsApp</a>
+        <a class="btn" id="moto-abrir" href="#" target="_blank" rel="noopener">Abrir a tela</a>
+      </div>
+      <label class="campo">Trocou de motoboy ou o link vazou?</label>
+      <button class="btn perigo" type="button" id="moto-trocar">Trocar link (desliga os antigos)</button>
+    </div>
+    <div class="rodape">
+      <button class="btn forte" value="fechar">Pronto</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="impressao" aria-hidden="true"></div>
+
+<div class="aviso-topo" id="aviso" hidden role="status"></div>
+
+<script src="painel.js"></script>
+<script src="pedidos.js"></script>
+<script src="numeros.js"></script>
+<script src="fidelidade.js"></script>
+</body>
+</html>

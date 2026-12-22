@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2e1409">
+<title>Cozinha · {nomeCurto}</title>
+<script src="/loja.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root { --marrom: #2e1409; --brasa: #e8561f; --brasa-esc: #b83a10; --creme: #f6e9d6; --papel: #fff8ee; --borda: #e6d3bb; --texto2: #6b4a3a; --verde: #1f9d55; --vermelho: #c0392b; --amarelo: #b8860b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "DM Sans", system-ui, Arial, sans-serif; background: #241207; color: var(--creme); font-size: 18px; line-height: 1.4; }
+  button, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(246,233,214,.35); border-radius: 14px; padding: 11px 18px; font-weight: 700; cursor: pointer; background: transparent; color: var(--creme); text-decoration: none; }
+  .btn.forte { background: var(--brasa); border-color: var(--brasa); color: #fff; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  :focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
+
+  #entrar { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  #entrar form { background: var(--papel); color: var(--marrom); border-radius: 24px; padding: 32px; width: min(420px, 100%); }
+  #entrar h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 2.2rem; }
+  #entrar p { color: var(--texto2); margin-top: 6px; }
+  #entrar label { display: block; font-weight: 700; margin: 18px 0 8px; }
+  #entrar input { width: 100%; border: 1px solid var(--borda); border-radius: 12px; background: #fff; padding: 12px 14px; color: var(--marrom); }
+  #entrar .btn { width: 100%; margin-top: 18px; }
+  .erro { color: var(--vermelho); margin-top: 12px; font-weight: 500; }
+
+  header { position: sticky; top: 0; z-index: 10; background: rgba(36,18,7,.96); border-bottom: 1px solid rgba(246,233,214,.18); }
+  .topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; max-width: 1600px; margin: 0 auto; }
+  .topo h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.7rem; margin-right: auto; }
+  .topo .vivo { font-size: .85rem; opacity: .8; }
+  .topo .vivo.off { color: #ff9d8a; opacity: 1; font-weight: 700; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 12px; max-width: 1600px; margin: 0 auto; }
+  .filtros button { border: 1px solid rgba(246,233,214,.35); background: transparent; color: var(--creme); border-radius: 30px; padding: 10px 18px; font-weight: 700; cursor: pointer; text-transform: capitalize; }
+  .filtros button.ativa { background: var(--creme); color: var(--marrom); border-color: var(--creme); }
+  .filtros button .n { background: var(--brasa); color: #fff; border-radius: 20px; padding: 1px 9px; font-size: .82rem; margin-left: 6px; }
+
+  main { max-width: 1600px; margin: 0 auto; padding: 16px; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+  .vazio { text-align: center; padding: 60px 20px; opacity: .85; }
+  .vazio b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 2rem; margin-bottom: 8px; }
+  h2.secao { font-family: Anton, Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.4rem; margin: 26px 0 12px; opacity: .9; }
+
+  .ped { background: var(--papel); color: var(--marrom); border-radius: 18px; overflow: hidden; border: 3px solid transparent; box-shadow: 0 14px 30px -18px rgba(0,0,0,.7); }
+  .ped.alerta { border-color: #e8b93e; }
+  .ped.atrasado { border-color: var(--vermelho); }
+  .ped.pronto { opacity: .75; }
+  .ped .cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #f0dfc8; flex-wrap: wrap; }
+  .ped.alerta .cab { background: #fdf0c4; }
+  .ped.atrasado .cab { background: #fbd9d3; }
+  .ped .cod { font-family: Anton, Impact, sans-serif; font-size: 1.5rem; }
+  .ped .canal { font-weight: 700; font-size: .9rem; background: var(--marrom); color: var(--creme); border-radius: 20px; padding: 3px 12px; }
+  .ped .espera { margin-left: auto; font-family: Anton, Impact, sans-serif; font-size: 1.6rem; }
+  .ped.alerta .espera { color: var(--amarelo); }
+  .ped.atrasado .espera { color: var(--vermelho); }
+  .ped .quem { padding: 10px 14px 0; font-weight: 700; }
+  .ped .obs-geral { margin: 10px 14px 0; border: 2px solid var(--marrom); border-radius: 10px; padding: 8px 10px; font-weight: 700; }
+  .ped ul { list-style: none; padding: 10px 14px; display: grid; gap: 8px; }
+  .ped li { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; }
+  .ped li .txt { flex: 1; }
+  .ped li .nome { font-weight: 700; font-size: 1.12rem; }
+  .ped li .est { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--texto2); }
+  .ped li .obs { display: block; color: var(--brasa-esc); font-weight: 700; }
+  .ped li .pessoa { display: block; font-size: .85rem; color: #1d6fa5; font-weight: 700; }
+  .ped li.feito { opacity: .55; }
+  .ped li.feito .nome { text-decoration: line-through; }
+  .ped li button { flex: none; border: 2px solid var(--verde); color: var(--verde); background: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; cursor: pointer; min-height: 52px; }
+  .ped li.feito button { background: var(--verde); color: #fff; }
+  .ped li button:disabled { opacity: .5; cursor: wait; }
+  .ped .rodape { display: flex; gap: 8px; align-items: center; padding: 0 14px 14px; flex-wrap: wrap; }
+  .ped .progresso { font-weight: 700; color: var(--texto2); margin-right: auto; }
+  .ped .rodape .btn { color: var(--marrom); border-color: var(--borda); background: #fff; padding: 10px 14px; }
+  .ped .rodape .btn.forte { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--creme); color: var(--marrom); padding: 12px 22px; border-radius: 30px; font-weight: 700; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.4); max-width: 92vw; text-align: center; }
+  @media (max-width: 560px) { .grade { grid-template-columns: 1fr; } body { font-size: 17px; } }
+</style>
+</head>
+<body>
+
+<section id="entrar" hidden>
+  <form id="form-entrar">
+    <h1>Cozinha</h1>
+    <p data-loja-texto="{nome}. Digite a mesma senha do painel.">Sabor de Família. Digite a mesma senha do painel.</p>
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
+    <button class="btn forte" id="btn-entrar">Entrar</button>
+    <p class="erro" id="erro-entrar" hidden></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="topo">
+      <h1>👨‍🍳 Cozinha</h1>
+      <span class="vivo" id="vivo">carregando…</span>
+      <button class="btn" type="button" id="som">🔔 Som ligado</button>
+      <a class="btn" href="/painel/">Painel</a>
+      <button class="btn" type="button" id="sair">Sair</button>
+    </div>
+    <nav class="filtros" id="filtros" aria-label="Estações"></nav>
+  </header>
+  <main>
+    <div class="grade" id="grade"></div>
+    <div id="prontos-box" hidden>
+      <h2 class="secao">✓ Prontos, esperando sair</h2>
+      <div class="grade" id="grade-prontos"></div>
+    </div>
+  </main>
+</div>
+
+<div class="aviso" id="aviso" hidden role="status"></div>
+<script src="cozinha.js"></script>
+</body>
+</html>

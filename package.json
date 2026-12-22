@@ -1,0 +1,9 @@
+{
+  "name": "sabor-de-familia-site",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev site --port 8788",
+    "deploy": "wrangler pages deploy site --project-name sabor-de-familia"
+  },
+  "devDependencies": { "wrangler": "4.173.1" }
+}

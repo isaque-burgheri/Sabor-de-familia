@@ -1,0 +1,15 @@
+# Infraestrutura DESTA loja (Sabor de Família). Criar projeto Pages, KV e D1
+# PRÓPRIOS e trocar os ids abaixo antes do primeiro deploy. Nunca compartilhar
+# banco, KV ou segredos com outro restaurante. Ver README.
+name = "sabor-de-familia"
+pages_build_output_dir = "site"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "DADOS"
+id = "TROCAR_PELO_ID_DO_KV_DO_SABOR_DE_FAMILIA"
+
+[[d1_databases]]
+binding = "BANCO"
+database_name = "sabor-de-familia-pedidos"
+database_id = "TROCAR_PELO_ID_DO_D1_DO_SABOR_DE_FAMILIA"

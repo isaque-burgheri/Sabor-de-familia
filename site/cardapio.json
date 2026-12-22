@@ -1,0 +1,283 @@
+{
+  "categorias": [
+    {
+      "id": "lanches",
+      "nome": "Lanches e salgados",
+      "texto": "Hot-dog, pastel e salgados feitos na hora.",
+      "nota": "Preços de foto antiga — confirmar com o dono.",
+      "itens": [
+        {
+          "id": "hot-dog-simples",
+          "nome": "Hot-dog simples",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 4
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "lanches"
+        },
+        {
+          "id": "hot-dog-completo",
+          "nome": "Hot-dog completo",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 5
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "lanches"
+        },
+        {
+          "id": "pastel",
+          "nome": "Pastel (sabores)",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 5
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "lanches"
+        },
+        {
+          "id": "salgados",
+          "nome": "Salgados",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 1
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "lanches"
+        },
+        {
+          "id": "salgados-assados",
+          "nome": "Salgados assados",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 5
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "lanches"
+        }
+      ]
+    },
+    {
+      "id": "marmitex",
+      "nome": "Marmitex",
+      "texto": "Comida caseira para o almoço.",
+      "nota": "Pequeno R$ 12 / Médio R$ 15 nos itens indicados.",
+      "itens": [
+        {
+          "id": "marmitex-omelete",
+          "nome": "Marmitex de omelete",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Pequeno",
+              "preco": 12
+            },
+            {
+              "nome": "Médio",
+              "preco": 15
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-frango-molho",
+          "nome": "Marmitex de frango ao molho",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Pequeno",
+              "preco": 12
+            },
+            {
+              "nome": "Médio",
+              "preco": 15
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-calabresa",
+          "nome": "Marmitex de calabresa acebolada",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Pequeno",
+              "preco": 12
+            },
+            {
+              "nome": "Médio",
+              "preco": 15
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-file-frango",
+          "nome": "Marmitex de filé de frango",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Pequeno",
+              "preco": 12
+            },
+            {
+              "nome": "Médio",
+              "preco": 15
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-bisteca",
+          "nome": "Marmitex de bisteca acebolada",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 15
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-contra-file",
+          "nome": "Marmitex de contra filé",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 20
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-bife-cavalo",
+          "nome": "Marmitex de bife a cavalo",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 18
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        },
+        {
+          "id": "marmitex-strogonoff",
+          "nome": "Marmitex de strogonoff de frango",
+          "desc": "",
+          "foto": "",
+          "tag": "",
+          "destaque": false,
+          "opcoes": [
+            {
+              "nome": "Unidade",
+              "preco": 15
+            }
+          ],
+          "tirar": [],
+          "ativo": true,
+          "esgotado": false,
+          "adicionais": [],
+          "estacao": "marmitex"
+        }
+      ]
+    }
+  ]
+}
